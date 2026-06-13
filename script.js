@@ -53,10 +53,8 @@ startBtn.addEventListener("click", () => {
   setTimeout(() => {
     startScreen.style.display = "none";
     
-    // Спочатку починаємо відтворення
     const playPromise = audio.play();
     
-    // Перемотуємо тільки тоді, коли браузер дозволив програвання
     if (playPromise !== undefined) {
         playPromise.then(() => {
             audio.currentTime = START_TIME;
@@ -70,12 +68,11 @@ startBtn.addEventListener("click", () => {
 });
 
 let hasEnded = false;
-let timeFixed = false; // Флаг для броньованого захисту
+let timeFixed = false;
 
 audio.addEventListener("timeupdate", () => {
   const currentTime = audio.currentTime;
 
-  // БРОНЬОВАНИЙ ЗАХИСТ: якщо браузер вперто почав з 0:00, перекидаємо на 2:36
   if (!timeFixed && currentTime > 0 && currentTime < START_TIME) {
     audio.currentTime = START_TIME;
     timeFixed = true;
