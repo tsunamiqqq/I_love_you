@@ -49,19 +49,37 @@ lyricsData.forEach((lineData, index) => {
 
 startBtn.addEventListener("click", () => {
   startScreen.style.opacity = "0";
-  audio.currentTime = START_TIME;
 
   setTimeout(() => {
     startScreen.style.display = "none";
-    audio.play();
+    
+    // Спочатку починаємо відтворення
+    const playPromise = audio.play();
+    
+    // Перемотуємо тільки тоді, коли браузер дозволив програвання
+    if (playPromise !== undefined) {
+        playPromise.then(() => {
+            audio.currentTime = START_TIME;
+        }).catch(error => console.log("Помилка відтворення:", error));
+    } else {
+        audio.currentTime = START_TIME;
+    }
+
     startHearts();
   }, 500);
 });
 
 let hasEnded = false;
+let timeFixed = false; // Флаг для броньованого захисту
 
 audio.addEventListener("timeupdate", () => {
   const currentTime = audio.currentTime;
+
+  // БРОНЬОВАНИЙ ЗАХИСТ: якщо браузер вперто почав з 0:00, перекидаємо на 2:36
+  if (!timeFixed && currentTime > 0 && currentTime < START_TIME) {
+    audio.currentTime = START_TIME;
+    timeFixed = true;
+  }
 
   if (currentTime >= END_TIME && !hasEnded) {
     hasEnded = true;
